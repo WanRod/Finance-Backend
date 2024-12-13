@@ -17,13 +17,13 @@ public class FinanceDbContext : DbContext
         base.OnModelCreating(modelBuilder);
     }
 
-    public DbSet<Input> InputDbSet { get; set; }
+    public DbSet<Input> InputDbSet { get; set; } = null!;
 
-    public DbSet<InputType> InputTypeDbSet { get; set; }
+    public DbSet<InputType> InputTypeDbSet { get; set; } = null!;
 
-    public DbSet<Output> OutputDbSet { get; set; }
+    public DbSet<Output> OutputDbSet { get; set; } = null!;
 
-    public DbSet<OutputType> OutputTypeDbSet { get; set; }
+    public DbSet<OutputType> OutputTypeDbSet { get; set; } = null!;
 
-    public DbSet<User> UserDbSet { get; set; }
+    public DbSet<User> UserDbSet { get; set; } = null!;
 }

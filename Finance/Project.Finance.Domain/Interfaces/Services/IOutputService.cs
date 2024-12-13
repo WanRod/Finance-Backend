@@ -8,6 +8,8 @@ public interface IOutputService
 
     Task<Output?> GetById(Guid id);
 
+    Task<byte[]> GetReport(DateOnly initialDate, DateOnly finalDate);
+
     Task Insert(Output entity);
 
     Task Update(Guid id, Output entity);

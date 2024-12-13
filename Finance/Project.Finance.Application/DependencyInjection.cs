@@ -2,8 +2,10 @@
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.DependencyInjection;
 using Project.Finance.Domain.Interfaces;
+using Project.Finance.Domain.Interfaces.Reports;
 using Project.Finance.Domain.Interfaces.Repositories;
 using Project.Finance.Domain.Interfaces.Services;
+using Project.Finance.Domain.Reports;
 using Project.Finance.Domain.Services;
 using Project.Finance.Infrastructure;
 using Project.Finance.Infrastructure.Repositories;
@@ -28,6 +30,7 @@ public static class DependencyInjection
 
         services.AddScoped<IOutputRepository, OutputRepository>();
         services.AddScoped<IOutputService, OutputService>();
+        services.AddScoped<IOutputReport, OutputReport>();
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserService, UserService>();

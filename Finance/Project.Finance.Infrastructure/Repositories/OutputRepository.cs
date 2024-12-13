@@ -32,6 +32,13 @@ public class OutputRepository(FinanceDbContext dbContext, IUserContext userConte
         return await AsQueryable().SingleOrDefaultAsync(e => e.Id == id);
     }
 
+    public async Task<List<Output>> GetReportData(DateOnly initialDate, DateOnly finalDate)
+    {
+        return await AsQueryable().Where(e => e.Date >= initialDate && e.Date <= finalDate)
+                                  .OrderByDescending(e => e.Date)
+                                  .ToListAsync();
+    }
+
     public async Task Insert(Output entity)
     {
         if (entity.CreatedBy == Guid.Empty)

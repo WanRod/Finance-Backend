@@ -1,7 +1,9 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Project.Finance.Application.Commands.Output;
+using System.Net.Mime;
 
 namespace Project.Finance.Controllers;
 
@@ -21,6 +23,19 @@ public class OutputController(IMediator mediator) : ControllerBase
     public Task<OutputResponse> GetById(Guid id)
     {
         return mediator.Send(new OutputGetByIdRequest(id));
+    }
+
+    [HttpGet("report")]
+    [Authorize]
+    public async Task<IActionResult> GetReport([FromQuery] OutputGetReportRequest request)
+    {
+        byte[] report = await mediator.Send(request);
+
+        string fileName = $"Relatório de Saídas de {request.InitialDate:dd-MM-yyyy} até {request.FinalDate:dd-MM-yyyy}.pdf";
+        string encodedFileName = Uri.EscapeDataString(fileName);
+
+        Response.Headers.Append("Content-Disposition", $"attachment; filename*=UTF-8''{encodedFileName}");
+        return File(report, MediaTypeNames.Application.Pdf);
     }
 
     [HttpPost]
