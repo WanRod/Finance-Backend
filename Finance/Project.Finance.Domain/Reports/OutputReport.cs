@@ -1,145 +1,70 @@
-﻿using iTextSharp.text.pdf;
-using iTextSharp.text;
-using Project.Finance.Domain.Interfaces.Reports;
-using Project.Finance.Domain.Interfaces.Repositories;
+﻿using Project.Finance.Domain.Entites;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+using System.Globalization;
 
 namespace Project.Finance.Domain.Reports;
 
-public class OutputReport(IOutputRepository repository) : IOutputReport
+public class OutputReport(List<Output> outputs, DateOnly? initialDate, DateOnly? finalDate) : BaseReport("Relatório de Saídas", initialDate, finalDate)
 {
-    public async Task<byte[]> GenerateReport(DateOnly initialDate, DateOnly finalDate)
+    private IContainer CellStyle(IContainer container) => container.BorderBottom(1).Padding(4).AlignMiddle();
+
+    protected override void Content(IContainer container)
     {
-        var outputs = await repository.GetReportData(initialDate, finalDate);
-        int totalRecords = outputs.Count;
-
-        var pxPerMm = 72 / 25.4F;
-
-        var pdf = new Document(PageSize.A4,
-            20 * pxPerMm,
-            20 * pxPerMm,
-            30 * pxPerMm,
-            20 * pxPerMm
-        );
-
-        using var memoryStream = new MemoryStream();
-        var writer = PdfWriter.GetInstance(pdf, memoryStream);
-        writer.PageEvent = new FixedInformation(initialDate, finalDate);
-        pdf.Open();
-
-        var fontBase = BaseFont.CreateFont(BaseFont.HELVETICA, BaseFont.CP1252, false);
-
-        var titleFont = new Font(fontBase, 14, Font.BOLD, BaseColor.Black);
-        var paragraphFont = new Font(fontBase, 12, Font.NORMAL, BaseColor.Black);
-
-        if (totalRecords > 0)
+        container.Column(column =>
         {
-            var table = CreateTable();
-            table.HeaderRows = 1;
-            AddTableHeader(table);
-
-            foreach (var output in outputs)
+            column.Item().Table(table =>
             {
-                AddRowToTable(table, output);
-            }
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.RelativeColumn(0.8f);
+                    columns.RelativeColumn(1.2f);
+                    columns.RelativeColumn(0.6f);
+                    columns.RelativeColumn(0.6f);
+                });
 
-            pdf.Add(table);
-        }
-        else
-        {
-            AddNoRecordsMessage(pdf, writer, paragraphFont);
-        }
+                table.Header(header =>
+                {
+                    header.Cell().ColumnSpan(4)
+                        .BackgroundLinearGradient(103, ["#0CB0FE", "#0050A1"])
+                        .Element(CellStyle)
+                        .Padding(0)
+                        .Row(row =>
+                        {
+                            row.RelativeItem(0.8f).Text("Tipo").FontColor(Colors.White).Bold().AlignCenter();
+                            row.RelativeItem(1.2f).Text("Descrição").FontColor(Colors.White).Bold().AlignCenter();
+                            row.RelativeItem(0.6f).Text("Valor").FontColor(Colors.White).Bold().AlignCenter();
+                            row.RelativeItem(0.6f).Text("Data").FontColor(Colors.White).Bold().AlignCenter();
+                        });
+                });
 
-        pdf.Close();
+                int outputCount = 0;
+                CultureInfo cultureInfo = new("pt-BR");
 
-        return memoryStream.ToArray();
-    }
+                foreach (var output in outputs)
+                {
+                    outputCount++;
+                    string color = int.IsEvenInteger(outputCount) ? "#F4F4F4" : "#FEFEFE";
 
-    private static PdfPTable CreateTable()
-    {
-        var table = new PdfPTable(4)
-        {
-            WidthPercentage = 100
-        };
-        table.SetWidths([1.3f, 2.5f, 0.8f, 0.9f]);
-        return table;
-    }
+                    table.Cell().Background(color).Element(CellStyle).Text(output.OutputType.Description).AlignCenter();
+                    table.Cell().Background(color).Element(CellStyle).Text(output.Description).AlignCenter();
+                    table.Cell().Background(color).Element(CellStyle).Text($"R$ -{Math.Abs(output.Value).ToString("N2", cultureInfo)}").AlignCenter();
+                    table.Cell().Background(color).Element(CellStyle).Text(output.Date.ToString("dd/MM/yyyy")).AlignCenter();
+                }
 
-    private static void AddTableHeader(PdfPTable table)
-    {
-        GenTextCell(table, "Tipo", Element.ALIGN_CENTER, true, false, 12);
-        GenTextCell(table, "Descrição", Element.ALIGN_CENTER, true, false, 12);
-        GenTextCell(table, "Valor", Element.ALIGN_CENTER, true, false, 12);
-        GenTextCell(table, "Data", Element.ALIGN_CENTER, true, false, 12);
-    }
+                if (outputCount == 0)
+                {
+                    table.Cell().ColumnSpan(4).Padding(4).Text("Nenhuma saída foi registra para o intervalo de tempo definido.").AlignCenter();
+                }
+                else
+                {
+                    decimal total = outputs.Sum(e => e.Value);
 
-    private static void AddRowToTable(PdfPTable table, dynamic output)
-    {
-        GenTextCell(table, output.OutputType.Description, Element.ALIGN_CENTER, false, false, 11);
-        GenTextCell(table, output.Description, Element.ALIGN_CENTER, false, false, 11);
-        GenTextCell(table, $"R$ {output.Value:N2}", Element.ALIGN_RIGHT, false, false, 11);
-        GenTextCell(table, $"{output.Date:dd/MM/yyyy}", Element.ALIGN_CENTER, false, false, 11);
-    }
-
-    private static void AddNoRecordsMessage(Document pdf, PdfWriter writer, Font paragraphFont)
-    {
-        var title = new Paragraph("Nenhum registro foi encontrado.", paragraphFont)
-        {
-            Alignment = Element.ALIGN_CENTER
-        };
-
-        var cb = writer.DirectContent;
-        var pageWidth = pdf.PageSize.Width;
-        var pageHeight = pdf.PageSize.Height;
-
-        ColumnText.ShowTextAligned(
-            cb,
-            Element.ALIGN_CENTER,
-            new Phrase(title),
-            pageWidth / 2,
-            pageHeight / 2,
-            0
-        );
-    }
-
-    private static void GenTextCell(PdfPTable table, string text, int align = Element.ALIGN_LEFT, bool bold = false, bool italic = false, int fontSize = 12)
-    {
-        int style = Font.NORMAL;
-
-        if (bold && italic)
-        {
-            style = Font.BOLDITALIC;
-        }
-        else if (bold)
-        {
-            style = Font.BOLD;
-        }
-        else if (italic)
-        {
-            style = Font.ITALIC;
-        }
-
-        BaseFont baseFont = BaseFont.CreateFont(BaseFont.HELVETICA, BaseFont.CP1252, false);
-        Font font = new(baseFont, fontSize, style, BaseColor.Black);
-
-        var backgroundColor = BaseColor.White;
-
-        if (table.Rows.Count % 2 == 1)
-        {
-            backgroundColor = new BaseColor(0.95f, 0.95f, 0.95f);
-        }
-
-        PdfPCell cell = new(new Phrase(text, font))
-        {
-            HorizontalAlignment = align,
-            VerticalAlignment = Element.ALIGN_MIDDLE,
-            Border = 0,
-            MinimumHeight = 20f,
-            BorderWidthBottom = 0.5f,
-            PaddingBottom = 5,
-            BackgroundColor = backgroundColor,
-            NoWrap = false
-        };
-
-        table.AddCell(cell);
+                    table.Cell().ColumnSpan(2).Padding(4).Text($"Quantidade: {outputCount}").FontSize(11).Bold().AlignLeft();
+                    table.Cell().ColumnSpan(2).Padding(4).Text($"Total: R$ -{Math.Abs(total).ToString("N2", cultureInfo)}").FontSize(11).Bold().AlignRight();
+                }
+            });
+        });
     }
 }

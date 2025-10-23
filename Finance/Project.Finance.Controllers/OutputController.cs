@@ -8,25 +8,23 @@ using System.Net.Mime;
 namespace Project.Finance.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/finance/output")]
 public class OutputController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
-    [Authorize]
     public Task<List<OutputResponse>> GetAll([FromQuery] OutputGetAllRequest request)
     {
         return mediator.Send(request);
     }
 
     [HttpGet("{id}")]
-    [Authorize]
     public Task<OutputResponse> GetById(Guid id)
     {
         return mediator.Send(new OutputGetByIdRequest(id));
     }
 
     [HttpGet("report")]
-    [Authorize]
     public async Task<IActionResult> GetReport([FromQuery] OutputGetReportRequest request)
     {
         byte[] report = await mediator.Send(request);
@@ -39,7 +37,6 @@ public class OutputController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
     public async Task<IActionResult> Insert([FromBody] OutputInsertRequest request)
     {
         await mediator.Send(request);
@@ -48,7 +45,6 @@ public class OutputController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut]
-    [Authorize]
     public async Task<IActionResult> Update([FromBody] OutputUpdateRequest request)
     {
         await mediator.Send(request);
@@ -57,7 +53,6 @@ public class OutputController(IMediator mediator) : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize]
     public async Task<IActionResult> Delete(Guid id)
     {
         await mediator.Send(new OutputDeleteRequest(id));

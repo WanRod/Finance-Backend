@@ -56,6 +56,11 @@ public class InputUpdateValidator : AbstractValidator<InputUpdateRequest>
             context.AddFailure("O comprimento máximo da descrição é de 100 caracteres.");
         }
 
+        if (request.Date < DateOnly.FromDateTime(DateTime.UnixEpoch))
+        {
+            context.AddFailure("Data inválida.");
+        }
+
         if (request.Value == 0)
         {
             context.AddFailure("O valor da saída não pode ser 0.");

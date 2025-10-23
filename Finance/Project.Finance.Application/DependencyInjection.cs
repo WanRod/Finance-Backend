@@ -2,13 +2,12 @@
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.DependencyInjection;
 using Project.Finance.Domain.Interfaces;
-using Project.Finance.Domain.Interfaces.Reports;
 using Project.Finance.Domain.Interfaces.Repositories;
 using Project.Finance.Domain.Interfaces.Services;
-using Project.Finance.Domain.Reports;
 using Project.Finance.Domain.Services;
 using Project.Finance.Infrastructure;
 using Project.Finance.Infrastructure.Repositories;
+using QuestPDF.Infrastructure;
 
 namespace Project.Finance.Application;
 
@@ -30,7 +29,6 @@ public static class DependencyInjection
 
         services.AddScoped<IOutputRepository, OutputRepository>();
         services.AddScoped<IOutputService, OutputService>();
-        services.AddScoped<IOutputReport, OutputReport>();
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserService, UserService>();
@@ -40,7 +38,9 @@ public static class DependencyInjection
         services.AddScoped<IUserContext, UserContext>();
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(DependencyInjection).Assembly));
-        services.AddAutoMapper(typeof(DependencyInjection).Assembly);
+        services.AddAutoMapper(cfg => cfg.AddMaps(typeof(DependencyInjection).Assembly));
+
+        QuestPDF.Settings.License = LicenseType.Community;
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         services.AddFluentValidationAutoValidation();

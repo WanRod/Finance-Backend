@@ -1,11 +1,12 @@
 ﻿using Project.Finance.Domain.Entites;
-using Project.Finance.Domain.Interfaces.Reports;
 using Project.Finance.Domain.Interfaces.Repositories;
 using Project.Finance.Domain.Interfaces.Services;
+using Project.Finance.Domain.Reports;
+using QuestPDF.Fluent;
 
 namespace Project.Finance.Domain.Services;
 
-public class OutputService(IOutputRepository repository, IOutputReport report) : IOutputService
+public class OutputService(IOutputRepository repository) : IOutputService
 {
     public Task<List<Output>> GetAll(int? quantity)
     {
@@ -17,9 +18,13 @@ public class OutputService(IOutputRepository repository, IOutputReport report) :
         return repository.GetById(id);
     }
 
-    public Task<byte[]> GetReport(DateOnly initialDate, DateOnly finalDate)
+    public async Task<byte[]> GetReport(DateOnly initialDate, DateOnly finalDate)
     {
-        return report.GenerateReport(initialDate, finalDate);
+        var outputs = await repository.GetReportData(initialDate, finalDate);
+
+        var report = new OutputReport(outputs, initialDate, finalDate);
+
+        return report.GeneratePdf();
     }
 
     public async Task Insert(Output entity)

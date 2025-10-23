@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Project.Finance.Application.Commands.Output;
 using Project.Finance.Infrastructure;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Project.Finance.Application.Validations.Output;
 
@@ -40,6 +41,11 @@ public class OutputInsertValidator : AbstractValidator<OutputInsertRequest>
         else if (request.Description.Length > 100)
         {
             context.AddFailure("O comprimento máximo da descrição é de 100 caracteres.");
+        }
+
+        if (request.Date < DateOnly.FromDateTime(DateTime.UnixEpoch))
+        {
+            context.AddFailure("Data inválida.");
         }
 
         if (request.Value == 0)

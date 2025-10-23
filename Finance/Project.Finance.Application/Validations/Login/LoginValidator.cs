@@ -12,7 +12,7 @@ public class LoginValidator : AbstractValidator<LoginRequest>
 
     private void LoginValidations(LoginRequest request, ValidationContext<LoginRequest> context)
     {
-        request.CpfCnpj = request.CpfCnpj.Replace(".", "").Replace("-", "").Replace("/", "").Trim();
+        request.CpfCnpj = new string(request.CpfCnpj.Where(char.IsDigit).ToArray() ?? []);
         request.Password = request.Password.Trim();
 
         if (request.CpfCnpj.Length != 11 && request.CpfCnpj.Length != 14)

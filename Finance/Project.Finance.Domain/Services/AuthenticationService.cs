@@ -34,14 +34,7 @@ public class AuthenticationService(IUserService userService, IConfiguration conf
 
     public async Task<bool> UserExists(string cpfCnpj)
     {
-        var user = await userService.GetByCpfCnpj(cpfCnpj);
-
-        if (user is null)
-        {
-            return false;
-        }
-
-        return true;
+        return (await userService.GetByCpfCnpj(cpfCnpj)) is not null;
     }
 
     public string GenerateToken(Guid id, string cpfCnpj)

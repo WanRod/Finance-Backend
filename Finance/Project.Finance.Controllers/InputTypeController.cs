@@ -6,25 +6,23 @@ using Project.Finance.Application.Commands.InputType;
 namespace Project.Finance.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/finance/input-type")]
 public class InputTypeController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
-    [Authorize]
     public Task<List<InputTypeResponse>> GetAll([FromQuery] InputTypeGetAllRequest request)
     {
         return mediator.Send(request);
     }
 
     [HttpGet("{id}")]
-    [Authorize]
     public Task<InputTypeResponse> GetById(Guid id)
     {
         return mediator.Send(new InputTypeGetByIdRequest(id));
     }
 
     [HttpPost]
-    [Authorize]
     public async Task<IActionResult> Insert([FromBody] InputTypeInsertRequest request)
     {
         await mediator.Send(request);
@@ -33,7 +31,6 @@ public class InputTypeController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut]
-    [Authorize]
     public async Task<IActionResult> Update([FromBody] InputTypeUpdateRequest request)
     {
         await mediator.Send(request);
@@ -42,7 +39,6 @@ public class InputTypeController(IMediator mediator) : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize]
     public async Task<IActionResult> Delete(Guid id)
     {
         await mediator.Send(new InputTypeDeleteRequest(id));

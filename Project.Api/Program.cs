@@ -136,4 +136,4 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.Run("http://localhost:1010");
+app.Run();
